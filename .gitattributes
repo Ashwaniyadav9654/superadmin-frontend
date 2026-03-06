@@ -1,0 +1,13 @@
+# Force LF for all text files, regardless of OS
+* text=auto eol=lf
+
+# Common dev files (explicit, avoids edge cases)
+*.js   text eol=lf
+*.ts   text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.md   text eol=lf
+*.py   text eol=lf
+*.sh   text eol=lf
+*.env  text eol=lf
