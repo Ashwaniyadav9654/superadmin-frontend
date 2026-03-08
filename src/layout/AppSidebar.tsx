@@ -116,34 +116,18 @@ const RoleBadge: React.FC = () => (
 );
 
 const SidebarLogo: React.FC<{ show: boolean }> = ({ show }) => (
-  <Link href="/dashboard" className="flex items-center">
-    {show ? (
-      <>
-        <Image
-          className="block dark:hidden"
-          src="/images/logo/svg-full-logo-dark.svg"
-          alt="Align AI"
-          width={120}
-          height={36}
-          priority
-        />
-        <Image
-          className="hidden dark:block"
-          src="/images/logo/svg-full-logo.svg"
-          alt="Align AI"
-          width={120}
-          height={36}
-          priority
-        />
-      </>
-    ) : (
-      <Image
-        src="/images/logo/svg-logo.svg"
-        alt="Align AI"
-        width={32}
-        height={32}
-        priority
-      />
+  <Link href="/dashboard" className="flex items-center gap-3">
+    <Image
+      src="/images/logo/svg-logo.svg"
+      alt="AlignAI"
+      width={32}
+      height={32}
+      priority
+    />
+    {show && (
+      <span className="text-[1.15rem] font-semibold tracking-tight text-gray-900 dark:text-white">
+        AlignAI
+      </span>
     )}
   </Link>
 );
