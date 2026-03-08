@@ -4,22 +4,17 @@ import {
   BookOpen,
   Video,
   Bot,
-  ClipboardList,
-  UsersRound,
-  FileSpreadsheet,
-  Activity,
   BookMarked,
   BarChart3,
   Award,
-  ChevronsLeftRightEllipsis,
+  NotebookPen,
 } from "lucide-react";
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useUser, useClerk } from "@clerk/nextjs";
 import { useSidebar } from "@/context/SidebarContext";
-import { useUserRole } from "@/context/UserRoleContext";
 import LogoutConfirmationModal from "@/components/modals/LogoutConfirmationModal";
 import { HorizontaLDots } from "@/icons/index";
 
@@ -29,92 +24,51 @@ type NavItem = {
   name: string;
   icon: React.ReactNode;
   path: string;
-  roles: ("teacher" | "student")[];
   dividerAfter?: boolean;
 };
 
-// ── Navigation Definition ─────────────────────────────────────────────────────
-// Stripped to only what's needed per spec. No org, no profile, no calendar,
-// no meetings, no events, no members, no tasks, no summaries.
+// ── Navigation Definition (Student) ──────────────────────────────────────────
 
 const NAV_ITEMS: NavItem[] = [
-  // ── Common (all roles) ───────────────────────────────────────────────────
   {
     icon: <LayoutDashboard strokeWidth={1.7} />,
     name: "Dashboard",
     path: "/dashboard",
-    roles: ["teacher", "student"],
   },
   {
     icon: <BookOpen strokeWidth={1.6} />,
     name: "My Batches",
     path: "/my-batches",
-    roles: ["teacher", "student"],
   },
   {
     icon: <Video strokeWidth={1.6} />,
     name: "Lecture Hub",
     path: "/lecture-hub",
-    roles: ["teacher", "student"],
   },
   {
     icon: <Bot strokeWidth={1.6} />,
     name: "Align Assistant",
     path: "/align-assistant",
-    roles: ["teacher", "student"],
   },
-
-  // ── Teacher-only ─────────────────────────────────────────────────────────
-  {
-    icon: <ClipboardList strokeWidth={1.6} />,
-    name: "Test Management",
-    path: "/test-management",
-    roles: ["teacher"],
-  },
-  {
-    icon: <UsersRound strokeWidth={1.6} />,
-    name: "Attendance Tracker",
-    path: "/attendance",
-    roles: ["teacher"],
-  },
-  {
-    icon: <FileSpreadsheet strokeWidth={1.6} />,
-    name: "Gradebook",
-    path: "/gradebook",
-    roles: ["teacher"],
-  },
-  {
-    icon: <Activity strokeWidth={1.6} />,
-    name: "Audit Trail",
-    path: "/audit-trail",
-    roles: ["teacher"],
-    dividerAfter: true,
-  },
-  {
-    icon: <ChevronsLeftRightEllipsis strokeWidth={1.6} />,
-    name: "Generated Content",
-    path: "/generated-content",
-    roles: ["teacher"],
-  },
-
-  // ── Student-only ─────────────────────────────────────────────────────────
   {
     icon: <BookMarked strokeWidth={1.6} />,
     name: "My Tests",
     path: "/my-tests",
-    roles: ["student"],
+  },
+  {
+    icon: <NotebookPen strokeWidth={1.6} />,
+    name: "Assignments",
+    path: "/assignments",
   },
   {
     icon: <BarChart3 strokeWidth={1.6} />,
     name: "Performance Analytics",
     path: "/performance",
-    roles: ["student"],
   },
   {
     icon: <Award strokeWidth={1.6} />,
     name: "Record Access",
     path: "/my-records",
-    roles: ["student"],
   },
 ];
 
@@ -155,38 +109,16 @@ const LogoutIcon: React.FC = () => (
   </svg>
 );
 
-/** Small pill showing the user's role */
-const RoleBadge: React.FC<{ role: "teacher" | "student" | "unknown" | null }> = ({ role }) => {
-  if (!role || role === "unknown") return null;
-  return (
-    <span
-      className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide ${
-        role === "teacher"
-          ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
-          : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-      }`}
-    >
-      {role}
-    </span>
-  );
-};
+const RoleBadge: React.FC = () => (
+  <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase tracking-wide bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+    student
+  </span>
+);
 
-// ── Branding ──────────────────────────────────────────────────────────────────
-/**
- * Logo logic:
- *  - Collapsed (icon-only): always show the icon mark (works on both themes)
- *  - Expanded, light mode  : show the dark wordmark  (svg-full-logo-dark.svg)
- *  - Expanded, dark mode   : show the light/purple wordmark (svg-full-logo.svg)
- *
- * Swap class approach — no JS theme detection needed; Tailwind's `dark:` prefix
- * handles visibility toggling via CSS, so both images are in the DOM and only
- * one is visible at a time.
- */
 const SidebarLogo: React.FC<{ show: boolean }> = ({ show }) => (
   <Link href="/dashboard" className="flex items-center">
     {show ? (
       <>
-        {/* Light mode: dark-colored Align AI wordmark */}
         <Image
           className="block dark:hidden"
           src="/images/logo/svg-full-logo-dark.svg"
@@ -195,7 +127,6 @@ const SidebarLogo: React.FC<{ show: boolean }> = ({ show }) => (
           height={36}
           priority
         />
-        {/* Dark mode: purple/white Align AI wordmark */}
         <Image
           className="hidden dark:block"
           src="/images/logo/svg-full-logo.svg"
@@ -206,7 +137,6 @@ const SidebarLogo: React.FC<{ show: boolean }> = ({ show }) => (
         />
       </>
     ) : (
-      /* Collapsed: icon mark only — same asset works on both themes */
       <Image
         src="/images/logo/svg-logo.svg"
         alt="Align AI"
@@ -220,30 +150,19 @@ const SidebarLogo: React.FC<{ show: boolean }> = ({ show }) => (
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-const AppSidebar: React.FC = () => {
+const StudentSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const { isSignedIn, user } = useUser();
   const { signOut } = useClerk();
-  const { role, isLoading: roleLoading } = useUserRole();
   const pathname = usePathname();
 
-  /** Whether the sidebar is in its "wide" (label-visible) state */
   const show = isExpanded || isHovered || isMobileOpen;
-
-  // Filter nav items by the authenticated user's role
-  const navItems = useMemo<NavItem[]>(() => {
-    if (roleLoading || !role || role === "unknown") return [];
-    return NAV_ITEMS.filter((item) =>
-      item.roles.includes(role as "teacher" | "student")
-    );
-  }, [role, roleLoading]);
 
   const isActive = useCallback(
     (path: string) => path === pathname,
     [pathname]
   );
 
-  // ── Logout state ───────────────────────────────────────────────────────────
   const [isLogoutModalOpen, setLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -266,15 +185,10 @@ const AppSidebar: React.FC = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, [isLogoutModalOpen, isLoggingOut]);
 
-  // ── User display ───────────────────────────────────────────────────────────
   const email = user?.emailAddresses[0]?.emailAddress ?? "";
-  const displayName =
-    user?.firstName ??
-    email.split("@")[0] ??
-    "User";
+  const displayName = user?.firstName ?? email.split("@")[0] ?? "User";
   const initial = (user?.firstName?.charAt(0) ?? email.charAt(0) ?? "U").toUpperCase();
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <>
       <aside
@@ -306,7 +220,6 @@ const AppSidebar: React.FC = () => {
         {/* ── Scrollable body ── */}
         <div className="flex flex-col overflow-y-auto no-scrollbar flex-1">
           <nav aria-label="Main navigation" className="mb-6">
-            {/* Section label */}
             <h2
               className={`mb-4 text-xs uppercase leading-5 text-gray-400 flex ${
                 !show ? "lg:justify-center" : "justify-start"
@@ -315,9 +228,8 @@ const AppSidebar: React.FC = () => {
               {show ? "Menu" : <HorizontaLDots />}
             </h2>
 
-            {/* Nav list */}
             <ul className="flex flex-col gap-1" role="list">
-              {navItems.map((nav) => (
+              {NAV_ITEMS.map((nav) => (
                 <React.Fragment key={nav.path}>
                   <li>
                     <Link
@@ -348,7 +260,6 @@ const AppSidebar: React.FC = () => {
                       )}
                     </Link>
                   </li>
-
                   {nav.dividerAfter && <MenuDivider />}
                 </React.Fragment>
               ))}
@@ -358,21 +269,18 @@ const AppSidebar: React.FC = () => {
           {/* ── User card + logout ── */}
           {isSignedIn && (
             <div className="mt-auto pb-6 space-y-3">
-              {/* User card — only when expanded */}
               {show && (
                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
                   <div className="flex items-center gap-3">
-                    {/* Avatar */}
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white text-sm font-semibold flex-shrink-0">
                       {initial}
                     </div>
-                    {/* Name + role badge + email */}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                           {displayName}
                         </p>
-                        <RoleBadge role={role} />
+                        <RoleBadge />
                       </div>
                       <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                         {email}
@@ -382,7 +290,6 @@ const AppSidebar: React.FC = () => {
                 </div>
               )}
 
-              {/* Logout button */}
               <button
                 onClick={() => setLogoutModalOpen(true)}
                 className={[
@@ -402,7 +309,6 @@ const AppSidebar: React.FC = () => {
         </div>
       </aside>
 
-      {/* Logout confirmation */}
       <LogoutConfirmationModal
         isOpen={isLogoutModalOpen}
         onClose={() => !isLoggingOut && setLogoutModalOpen(false)}
@@ -415,4 +321,4 @@ const AppSidebar: React.FC = () => {
   );
 };
 
-export default AppSidebar;
+export default StudentSidebar;
