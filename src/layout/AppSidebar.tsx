@@ -8,6 +8,7 @@ import {
   BarChart3,
   Award,
   NotebookPen,
+  CalendarCheck, // Import for Attendance icon
 } from "lucide-react";
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -44,6 +45,11 @@ const NAV_ITEMS: NavItem[] = [
     icon: <Video strokeWidth={1.6} />,
     name: "Lecture Hub",
     path: "/lecture-hub",
+  },
+  {
+    icon: <CalendarCheck strokeWidth={1.6} />, // Attendance icon added
+    name: "Attendance",
+    path: "/attendance",
   },
   {
     icon: <Bot strokeWidth={1.6} />,
