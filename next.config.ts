@@ -1,18 +1,18 @@
+// next.config.ts
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'img.clerk.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.clerk.dev',
-      },
+      // Remove Clerk patterns - add any new patterns you need here
+      // Example for other image sources:
+      // {
+      //   protocol: 'https',
+      //   hostname: 'your-other-image-host.com',
+      // },
     ],
   },
+  
   
   /* config options here */
   webpack(config) {

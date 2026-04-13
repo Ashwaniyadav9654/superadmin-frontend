@@ -1,24 +1,13 @@
 "use client";
 import { ThemeToggleButton } from "@/components/common/ThemeToggleButton";
-import NotificationDropdown from "@/components/header/NotificationDropdown";
 import LogoutConfirmationModal from "@/components/modals/LogoutConfirmationModal";
-import DepartmentSwitcher from "@/components/switcher/DepartmentSwitcher";
 import { useSidebar } from "@/context/SidebarContext";
-import { useUserPermissions } from "@/utils/useUserPermissions";
-import { SignedIn, SignedOut, useUser, useClerk, useOrganization } from "@clerk/nextjs";
+import { useAuth } from "@/context/AuthContext";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useState, useEffect, useRef } from "react";
-import { Search, Bell } from "lucide-react";
-
-function formatRole(role: string): string {
-  return role
-    .replace(/^org:/, "") // remove prefix "org:"
-    .split("_") // split by underscore
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1)) // capitalize each part
-    .join(" "); // join back with space
-}
+import { Search, Bell, LogOut, User, Settings } from "lucide-react";
 
 const AppHeader: React.FC = () => {
   const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
@@ -27,14 +16,11 @@ const AppHeader: React.FC = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   
-  const { user, isLoaded } = useUser();
-  const { membership, isLoaded: orgLoaded } = useOrganization();
-  const { signOut } = useClerk();
+  const { superadmin, logout } = useAuth();
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const pathname = usePathname();
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const {hasPermission} = useUserPermissions();
 
   const handleToggle = () => {
     if (window.innerWidth >= 1024) {
@@ -71,7 +57,7 @@ const AppHeader: React.FC = () => {
   const handleConfirmSignOut = async () => {
     setIsLoggingOut(true);
     try {
-      await signOut();
+      await logout();
       setLogoutModalOpen(false);
     } catch (error) {
       console.error("Error signing out:", error);
@@ -140,9 +126,7 @@ const AppHeader: React.FC = () => {
 
   // Get user profile image or placeholder
   const getUserImage = () => {
-    if (user?.imageUrl) {
-      return user.imageUrl;
-    }
+    // You can replace this with actual user image from superadmin object if available
     return "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiNGM0Y0RjYiLz4KPGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMzAgMzJDMzAgMjYuNDc3MSAyNS41MjI5IDIyIDIwIDIyQzE0LjQ3NzEgMjIgMTAgMjYuNDc3MSAxMCAzMkgzMFoiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+";
   };
 
@@ -195,14 +179,14 @@ const AppHeader: React.FC = () => {
                 height={28}
                 className="dark:hidden"
                 src="./images/logo/logo.svg"
-                alt="Educational ERP"
+                alt="AlignAI"
               />
               <Image
                 width={120}
                 height={28}
                 className="hidden dark:block"
                 src="./images/logo/svg-full-logo-dark.svg"
-                alt="Educational ERP"
+                alt="AlignAI"
               />
             </Link>
 
@@ -212,8 +196,8 @@ const AppHeader: React.FC = () => {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
                   type="text"
-                  placeholder="Search Batches, Students, or Lectures... (⌘K)"
-                  className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Search... (⌘K)"
+                  className="w-full pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
             </div>
@@ -237,13 +221,6 @@ const AppHeader: React.FC = () => {
                 />
               </svg>
             </button>
-
-            {/* Organization and Department Switchers */}
-            <div className="hidden lg:flex items-center gap-3">
-              <SignedIn>
-                {orgLoaded && hasPermission("departments","see_department_switcher") && <DepartmentSwitcher />}
-              </SignedIn>
-            </div>
           </div>
 
           {/* Mobile Search Overlay */}
@@ -255,8 +232,8 @@ const AppHeader: React.FC = () => {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search Batches, Students, or Lectures..."
-                    className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Search..."
+                    className="w-full pl-10 pr-4 py-3 text-sm border border-gray-200 rounded-lg dark:border-gray-700 dark:bg-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
                 <button
@@ -288,174 +265,120 @@ const AppHeader: React.FC = () => {
               <ThemeToggleButton />
               
               {/* Notifications - Bell Icon */}
-              <SignedIn>
-                <button
-                  className="relative flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-                  aria-label="Notifications"
-                >
-                  <Bell className="w-5 h-5" />
-                  <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-                </button>
-                {/* <NotificationDropdown /> */}
-              </SignedIn>
+              <button
+                className="relative flex items-center justify-center w-10 h-10 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
+                aria-label="Notifications"
+              >
+                <Bell className="w-5 h-5" />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
             </div>
 
             {/* User Authentication Area */}
             <div className="flex items-center gap-3">
-              <SignedIn>
-                {/* Mobile Organization and Department Switchers */}
-                <div className="flex flex-col gap-2 lg:hidden">
-                  {orgLoaded && hasPermission("departments","see_department_switcher") && <DepartmentSwitcher />}
-                </div>
-
-                {/* Custom User Dropdown */}
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    onClick={toggleUserDropdown}
-                    className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 transition-colors rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
-                    aria-expanded={isUserDropdownOpen}
-                    aria-haspopup="true"
-                  >
-                    {/* User Profile Image */}
-                    <div className="relative w-8 h-8 overflow-hidden rounded-full ring-2 ring-gray-200 dark:ring-gray-700">
-                      <Image
-                        src={getUserImage()}
-                        alt="Profile"
-                        width={32}
-                        height={32}
-                        className="object-cover w-full h-full"
-                      />
-                    </div>
-                   
-                    {/* User Name (hidden on mobile) */}
-                    {isLoaded && user && (
-                      <div className="flex-col items-start justify-left text-gray-900 dark:text-white sm:w-[80px]">
-                        <span className="hidden sm:block w-fit">
-                          {user.firstName || user.username || 'User'}
-                        </span>
-                        {orgLoaded && membership && (
-                          <span className="hidden w-fit text-xs text-[#596EF9] sm:block">
-                            {formatRole(membership.role) || "Member"}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                   
-                    {/* Dropdown Arrow */}
-                    <svg
-                      className={`w-4 h-4 transition-transform duration-200 ${
-                        isUserDropdownOpen ? 'rotate-180' : ''
-                      }`}
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </button>
-
-                  {/* Dropdown Menu */}
-                  {isUserDropdownOpen && (
-                    <div className="absolute right-0 z-[10000] w-48 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700 animate-in slide-in-from-top-1 duration-200">
-                      <div className="py-1">
-                        {/* User info section */}
-                        {isLoaded && user && (
-                          <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                            <div className="flex items-center gap-3">
-                              <div className="relative w-10 h-10 overflow-hidden rounded-full">
-                                <Image
-                                  src={getUserImage()}
-                                  alt="Profile"
-                                  width={40}
-                                  height={40}
-                                  className="object-cover w-full h-full"
-                                />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate dark:text-white">
-                                  {user.firstName || user.username || 'User'}
-                                </p>
-                                <p className="text-xs text-gray-500 truncate dark:text-gray-400">
-                                  {user.emailAddresses[0]?.emailAddress || ''}
-                                </p>
-                                <p className="text-xs sm:hidden text-[#596EF9] truncate ">
-                                  {(orgLoaded && membership) ? formatRole(membership.role) : "Member"}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                       
-                        {/* Profile Settings */}
-                        <Link
-                          href="/profile"
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                          onClick={() => setUserDropdownOpen(false)}
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                            />
-                          </svg>
-                          Profile Settings
-                        </Link>
-                       
-                        {/* Sign Out */}
-                        <button
-                          onClick={handleSignOutClick}
-                          className="flex items-center w-full gap-3 px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-                        >
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                            />
-                          </svg>
-                          Sign Out
-                        </button>
-                      </div>
+              {/* Custom User Dropdown */}
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={toggleUserDropdown}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 transition-colors rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                  aria-expanded={isUserDropdownOpen}
+                  aria-haspopup="true"
+                >
+                  {/* User Profile Image */}
+                  <div className="relative w-8 h-8 overflow-hidden rounded-full ring-2 ring-gray-200 dark:ring-gray-700">
+                    <Image
+                      src={getUserImage()}
+                      alt="Profile"
+                      width={32}
+                      height={32}
+                      className="object-cover w-full h-full"
+                    />
+                  </div>
+                 
+                  {/* User Name */}
+                  {superadmin && (
+                    <div className="flex-col items-start justify-left text-gray-900 dark:text-white sm:w-[80px]">
+                      <span className="hidden sm:block w-fit">
+                        {superadmin.name || superadmin.email?.split('@')[0] || 'Admin'}
+                      </span>
+                      <span className="hidden w-fit text-xs text-purple-500 sm:block">
+                        Super Admin
+                      </span>
                     </div>
                   )}
-                </div>
-              </SignedIn>
+                 
+                  {/* Dropdown Arrow */}
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-200 ${
+                      isUserDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
 
-              <SignedOut>
-                {/* Sign in/Sign up buttons for non-authenticated users */}
-                <div className="flex items-center gap-2">
-                  <Link
-                    href="/sign-in"
-                    className="px-4 py-2 text-sm font-medium text-gray-700 transition-colors rounded-lg hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    href="/sign-up"
-                    className="px-4 py-2 text-sm font-medium text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-                  >
-                    Sign Up
-                  </Link>
-                </div>
-              </SignedOut>
+                {/* Dropdown Menu */}
+                {isUserDropdownOpen && (
+                  <div className="absolute right-0 z-[10000] w-48 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg dark:bg-gray-800 dark:border-gray-700 animate-in slide-in-from-top-1 duration-200">
+                    <div className="py-1">
+                      {/* User info section */}
+                      {superadmin && (
+                        <div className="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                          <div className="flex items-center gap-3">
+                            <div className="relative w-10 h-10 overflow-hidden rounded-full">
+                              <Image
+                                src={getUserImage()}
+                                alt="Profile"
+                                width={40}
+                                height={40}
+                                className="object-cover w-full h-full"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900 truncate dark:text-white">
+                                {superadmin.name || superadmin.email?.split('@')[0] || 'Admin'}
+                              </p>
+                              <p className="text-xs text-gray-500 truncate dark:text-gray-400">
+                                {superadmin.email || ''}
+                              </p>
+                              <p className="text-xs text-purple-500 truncate">
+                                Super Admin
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                     
+                      {/* Profile Settings */}
+                      <Link
+                        href="/profile"
+                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                        onClick={() => setUserDropdownOpen(false)}
+                      >
+                        <User className="w-4 h-4" />
+                        Profile Settings
+                      </Link>
+                     
+                      {/* Sign Out */}
+                      <button
+                        onClick={handleSignOutClick}
+                        className="flex items-center w-full gap-3 px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -466,8 +389,8 @@ const AppHeader: React.FC = () => {
         isOpen={isLogoutModalOpen}
         onClose={handleCancelSignOut}
         onConfirm={handleConfirmSignOut}
-        userName={user?.firstName || user?.username || undefined}
-        userEmail={user?.emailAddresses[0]?.emailAddress || undefined}
+        userName={superadmin?.name || undefined}
+        userEmail={superadmin?.email || undefined}
         isLoading={isLoggingOut}
       />
     </>

@@ -1,56 +1,141 @@
+// app/superadmin/login/page.tsx (Alternative version)
 "use client";
 
-import { SignIn } from "@clerk/nextjs";
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import toast from "react-hot-toast";
 
-export default function SignInPage() {
+export default function SuperAdminLoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    
+    try {
+      console.log('Sending login request...');
+      
+      const response = await fetch(`${API_URL}/api/superadmin/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+      console.log('Response:', data);
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Login failed');
+      }
+
+      // Store the token
+      localStorage.setItem('superadmin_token', data.token);
+      console.log('Token stored, redirecting...');
+      
+      toast.success('Login successful!');
+      
+      // Force redirect to dashboard
+      window.location.href = '/dashboard';
+      
+    } catch (error: any) {
+      console.error('Login error:', error);
+      toast.error(error.message || 'Login failed');
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="relative w-full min-h-screen flex items-center justify-center bg-transparent m-0 p-0">
-      {/* Animated blobs - keep them but constrain if needed */}
+    <div className="relative w-full min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden">
+      {/* Animated background blobs */}
       <div className="absolute inset-0 opacity-30 pointer-events-none">
         <div className="absolute top-0 -left-4 w-96 h-96 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
         <div className="absolute top-0 -right-4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
         <div className="absolute -bottom-8 left-20 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-4000"></div>
       </div>
 
-      {/* Grain overlay */}
-      <div className="absolute inset-0 opacity-[0.015] pointer-events-none bg-[url('data:image/svg+xml;base64,...')] m-0 p-0" />
-
-      {/* Content – no extra padding here */}
+      {/* Content */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="w-full max-w-md px-4 sm:px-6 lg:px-8" // ← only horizontal padding, adjust as needed
+        className="w-full max-w-md px-4 sm:px-6 lg:px-8 relative z-10"
       >
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 0.5 }}
+          className="bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-white/20"
         >
-          <SignIn
-            appearance={{
-              elements: {
-                rootBox: "w-full mx-auto",
-                card: "bg-transparent shadow-none border-0 m-0 p-0",
-                headerTitle: "text-white",
-                headerSubtitle: "text-slate-400",
-                socialButtonsBlockButton:
-                  "bg-slate-700/50 border-slate-600 hover:bg-slate-700 text-white",
-                formButtonPrimary: "bg-emerald-500 hover:bg-emerald-600 text-white",
-                footerActionLink: "text-emerald-400 hover:text-emerald-300",
-                formFieldInput: "bg-slate-700/50 border-slate-600 text-white",
-                formFieldLabel: "text-slate-300",
-                identityPreviewText: "text-slate-300",
-                identityPreviewEditButton: "text-emerald-400 hover:text-emerald-300",
-                otpCodeFieldInput: "bg-slate-700/50 border-slate-600 text-white",
-              },
-            }}
-            routing="path"
-            path="/sign-in"
-            // signUpUrl="/sign-up"
-            afterSignInUrl="/dashboard"
-          />
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">SuperAdmin Login</h1>
+            <p className="text-gray-300">Access the admin dashboard</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-200 mb-2">
+                Email Address
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all"
+                placeholder="admin@example.com"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-200 mb-2">
+                Password
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="w-full px-4 py-3 bg-white/10 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all"
+                placeholder="Enter your password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+            >
+              {loading ? (
+                <div className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                  </svg>
+                  Logging in...
+                </div>
+              ) : (
+                "Login"
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <Link 
+              href="/superadmin/signup" 
+              className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              Don't have an account? Sign up
+            </Link>
+          </div>
         </motion.div>
       </motion.div>
 
