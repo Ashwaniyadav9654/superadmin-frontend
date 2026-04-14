@@ -43,10 +43,10 @@ export default function AuthLayout({
                   </div>
 
                   <p className="text-2xl text-gray-100 mb-3">
-                    Seamless Team Alignment
+                    The AI assistant built for teachers
                   </p>
                   <p className="text-gray-300 dark:text-white/60">
-                    Summarize meetings, assign next steps, and track performance, effortlessly.
+                    Manage lectures, attendance, tests, assignments, grades, and student communication all from one intelligent platform.
                   </p>
                 </div>
               </div>

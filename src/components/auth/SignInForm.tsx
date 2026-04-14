@@ -130,7 +130,7 @@ export default function SuperAdminLoginPage() {
 
           <div className="mt-6 text-center">
             <Link 
-              href="/superadmin/signup" 
+              href="/sign-up" 
               className="text-sm text-emerald-400 hover:text-emerald-300 transition-colors"
             >
               Don't have an account? Sign up
